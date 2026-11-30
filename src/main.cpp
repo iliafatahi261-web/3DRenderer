@@ -10,11 +10,13 @@ struct point
 	int sx, sy, s;
 };
 
-class traingle
+class triangle
 {
 	public:
-	std::vector<point> points[3];
+	std::vector<point> points;
 	Color color;
+	triangle(point a, point b, point c, Color color)
+	: points{a, b, c}, color(color){}
 };
 
 void rotateY(point& p, float angle)
@@ -61,62 +63,56 @@ bool clipLine(point& a , point& b, float nearPlane)
 	}
 	return true;
 }
-std::vector<point> points{
-    // Floor corners: 0–7
-    { 0.000f,-2.5f, 5.000f},
-    { 3.535f,-2.5f, 3.535f},
-    { 5.000f,-2.5f, 0.000f},
-    { 3.535f,-2.5f,-3.535f},
-    { 0.000f,-2.5f,-5.000f},
-    {-3.535f,-2.5f,-3.535f},
-    {-5.000f,-2.5f, 0.000f},
-    {-3.535f,-2.5f, 3.535f},
 
-    // Ceiling corners: 8–15
-    { 0.000f, 2.5f, 5.000f},
-    { 3.535f, 2.5f, 3.535f},
-    { 5.000f, 2.5f, 0.000f},
-    { 3.535f, 2.5f,-3.535f},
-    { 0.000f, 2.5f,-5.000f},
-    {-3.535f, 2.5f,-3.535f},
-    {-5.000f, 2.5f, 0.000f},
-    {-3.535f, 2.5f, 3.535f},
+std::vector<triangle> triangles
+{
+    // Wall 0
+    triangle({0.000f,-2.5f,5.000f}, {1.767f,-2.5f,4.267f}, {1.767f,2.5f,4.267f}, WHITE),
+    triangle({0.000f,-2.5f,5.000f}, {1.767f,2.5f,4.267f}, {0.000f,2.5f,5.000f}, WHITE),
+    triangle({1.767f,-2.5f,4.267f}, {3.535f,-2.5f,3.535f}, {3.535f,2.5f,3.535f}, WHITE),
+    triangle({1.767f,-2.5f,4.267f}, {3.535f,2.5f,3.535f}, {1.767f,2.5f,4.267f}, WHITE),
 
-    // Floor midpoints of each wall: 16–23
-    { 1.767f,-2.5f, 4.267f},
-    { 4.267f,-2.5f, 1.767f},
-    { 4.267f,-2.5f,-1.767f},
-    { 1.767f,-2.5f,-4.267f},
-    {-1.767f,-2.5f,-4.267f},
-    {-4.267f,-2.5f,-1.767f},
-    {-4.267f,-2.5f, 1.767f},
-    {-1.767f,-2.5f, 4.267f},
+    // Wall 1
+    triangle({3.535f,-2.5f,3.535f}, {4.267f,-2.5f,1.767f}, {4.267f,2.5f,1.767f}, WHITE),
+    triangle({3.535f,-2.5f,3.535f}, {4.267f,2.5f,1.767f}, {3.535f,2.5f,3.535f}, WHITE),
+    triangle({4.267f,-2.5f,1.767f}, {5.000f,-2.5f,0.000f}, {5.000f,2.5f,0.000f}, WHITE),
+    triangle({4.267f,-2.5f,1.767f}, {5.000f,2.5f,0.000f}, {4.267f,2.5f,1.767f}, WHITE),
 
-    // Ceiling midpoints of each wall: 24–31
-    { 1.767f, 2.5f, 4.267f},
-    { 4.267f, 2.5f, 1.767f},
-    { 4.267f, 2.5f,-1.767f},
-    { 1.767f, 2.5f,-4.267f},
-    {-1.767f, 2.5f,-4.267f},
-    {-4.267f, 2.5f,-1.767f},
-    {-4.267f, 2.5f, 1.767f},
-    {-1.767f, 2.5f, 4.267f}
-};
+    // Wall 2
+    triangle({5.000f,-2.5f,0.000f}, {4.267f,-2.5f,-1.767f}, {4.267f,2.5f,-1.767f}, WHITE),
+    triangle({5.000f,-2.5f,0.000f}, {4.267f,2.5f,-1.767f}, {5.000f,2.5f,0.000f}, WHITE),
+    triangle({4.267f,-2.5f,-1.767f}, {3.535f,-2.5f,-3.535f}, {3.535f,2.5f,-3.535f}, WHITE),
+    triangle({4.267f,-2.5f,-1.767f}, {3.535f,2.5f,-3.535f}, {4.267f,2.5f,-1.767f}, WHITE),
 
-std::vector<std::vector<int>> lines{
-    // Floor outline
-    {0,16,1,17,2,18,3,19,4,20,5,21,6,22,7,23,0},
+    // Wall 3
+    triangle({3.535f,-2.5f,-3.535f}, {1.767f,-2.5f,-4.267f}, {1.767f,2.5f,-4.267f}, WHITE),
+    triangle({3.535f,-2.5f,-3.535f}, {1.767f,2.5f,-4.267f}, {3.535f,2.5f,-3.535f}, WHITE),
+    triangle({1.767f,-2.5f,-4.267f}, {0.000f,-2.5f,-5.000f}, {0.000f,2.5f,-5.000f}, WHITE),
+    triangle({1.767f,-2.5f,-4.267f}, {0.000f,2.5f,-5.000f}, {1.767f,2.5f,-4.267f}, WHITE),
 
-    // Ceiling outline
-    {8,24,9,25,10,26,11,27,12,28,13,29,14,30,15,31,8},
+    // Wall 4
+    triangle({0.000f,-2.5f,-5.000f}, {-1.767f,-2.5f,-4.267f}, {-1.767f,2.5f,-4.267f}, WHITE),
+    triangle({0.000f,-2.5f,-5.000f}, {-1.767f,2.5f,-4.267f}, {0.000f,2.5f,-5.000f}, WHITE),
+    triangle({-1.767f,-2.5f,-4.267f}, {-3.535f,-2.5f,-3.535f}, {-3.535f,2.5f,-3.535f}, WHITE),
+    triangle({-1.767f,-2.5f,-4.267f}, {-3.535f,2.5f,-3.535f}, {-1.767f,2.5f,-4.267f}, WHITE),
 
-    // Vertical room corners
-    {0,8}, {1,9}, {2,10}, {3,11},
-    {4,12}, {5,13}, {6,14}, {7,15},
+    // Wall 5
+    triangle({-3.535f,-2.5f,-3.535f}, {-4.267f,-2.5f,-1.767f}, {-4.267f,2.5f,-1.767f}, WHITE),
+    triangle({-3.535f,-2.5f,-3.535f}, {-4.267f,2.5f,-1.767f}, {-3.535f,2.5f,-3.535f}, WHITE),
+    triangle({-4.267f,-2.5f,-1.767f}, {-5.000f,-2.5f,0.000f}, {-5.000f,2.5f,0.000f}, WHITE),
+    triangle({-4.267f,-2.5f,-1.767f}, {-5.000f,2.5f,0.000f}, {-4.267f,2.5f,-1.767f}, WHITE),
 
-    // Vertical center lines on the eight walls
-    {16,24}, {17,25}, {18,26}, {19,27},
-    {20,28}, {21,29}, {22,30}, {23,31}
+    // Wall 6
+    triangle({-5.000f,-2.5f,0.000f}, {-4.267f,-2.5f,1.767f}, {-4.267f,2.5f,1.767f}, WHITE),
+    triangle({-5.000f,-2.5f,0.000f}, {-4.267f,2.5f,1.767f}, {-5.000f,2.5f,0.000f}, WHITE),
+    triangle({-4.267f,-2.5f,1.767f}, {-3.535f,-2.5f,3.535f}, {-3.535f,2.5f,3.535f}, WHITE),
+    triangle({-4.267f,-2.5f,1.767f}, {-3.535f,2.5f,3.535f}, {-4.267f,2.5f,1.767f}, WHITE),
+
+    // Wall 7
+    triangle({-3.535f,-2.5f,3.535f}, {-1.767f,-2.5f,4.267f}, {-1.767f,2.5f,4.267f}, WHITE),
+    triangle({-3.535f,-2.5f,3.535f}, {-1.767f,2.5f,4.267f}, {-3.535f,2.5f,3.535f}, WHITE),
+    triangle({-1.767f,-2.5f,4.267f}, {0.000f,-2.5f,5.000f}, {0.000f,2.5f,5.000f}, WHITE),
+    triangle({-1.767f,-2.5f,4.267f}, {0.000f,2.5f,5.000f}, {-1.767f,2.5f,4.267f}, WHITE),
 };
 
 int main()
@@ -127,17 +123,12 @@ int main()
 	InitWindow(ScreenWidth, ScreenHeight, "Basic 3DRenderer");
 	SetTargetFPS(60);
 
-	std::vector<Color> frameBuffer(ScreenHeight * ScreenWidth);
-
 	float px = 0, py = 0, pz = 0, pa = 0, pms = 3.0f, prs = 1.5f; //player speed
 	float pitch = 0;
-	const float nearPlane = 0.1f;
-	std::vector<point> transPoints(points.size());
+	//const float nearPlane = 0.1f;
 	while(!WindowShouldClose())
 	{
 		int maxPitch = 1.4f;
-		for(int i = 0; i < frameBuffer.size(); ++i)
-			frameBuffer[i] = BLACK;
 		//GetInput
 		if(IsKeyDown(KEY_LEFT))
 			pa -= prs * GetFrameTime();
@@ -153,56 +144,37 @@ int main()
 			px -= (pms * GetFrameTime()) * sin(pa); 
 			pz -= (pms * GetFrameTime()) * cos(pa);
 		}
-		if(IsKeyDown(KEY_UP))
+		if(IsKeyDown(KEY_UP) && pitch < maxPitch)
 			pitch += prs * GetFrameTime();
-		if(IsKeyDown(KEY_DOWN))
+		if(IsKeyDown(KEY_DOWN) && pitch > -maxPitch)
 			pitch -= prs * GetFrameTime();
-		if(pitch > maxPitch) pitch = maxPitch;
-		if(pitch < -maxPitch) pitch = -maxPitch;
 		if(pa > (3.14 * 2)) pa -= (3.14 * 2);
 		if(pa < -(3.14 * 2)) pa += (3.14 * 2);
+		
+		std::vector<triangle> copyTriangles = triangles;
 		//DoCalculations
-		for(int i = 0; i < points.size(); ++i)
+		for(int i = 0; i < triangles.size(); ++i)
 		{
-			point p = points[i];
-
-			p.x -= px;
-			p.y -= py;
-			p.z -= pz;
-			
-			rotateY(p, pa);
-			rotateX(p, pitch);
-
-			transPoints[i] = p;
+			for(int j = 0; j < 3; j++)
+			{
+				copyTriangles[i].points[j].x -= px;
+				copyTriangles[i].points[j].y -= py;
+				copyTriangles[i].points[j].z -= pz;
+				rotateY(copyTriangles[i].points[j], pa);
+				rotateX(copyTriangles[i].points[j], pitch);
+				copyTriangles[i].points[j].sx = (ScreenWidth / 2) + (copyTriangles[i].points[j].x / 2) / copyTriangles[i].points[j].z * 240;
+				copyTriangles[i].points[j].sy = (ScreenHeight / 2) - (copyTriangles[i].points[j].y / 2) / copyTriangles[i].points[j].z * 240;
+			}
 		}
 		//DrawStuff
 		BeginDrawing();
 		ClearBackground(BLACK);
-		for(int i = 0; i < lines.size(); i++)
+		for(int i = 0; i < triangles.size(); i++)
 		{
-			for(int j = 0; j < lines[i].size(); j++)
-			{
-				int pOne = lines[i][j];
-				int pTwo = lines[i][(j + 1) % lines[i].size()];
-
-				point a = transPoints[pOne];
-				point b = transPoints[pTwo];
-				
-				if(!clipLine(a,b,nearPlane))
-					continue;
-
-				float x1 = (a.x / a.z + 0.5f) * ScreenWidth;
-				float y1 = (0.5f - a.y / a.z ) * ScreenHeight;
-
-				float x2 = (b.x / b.z + 0.5f) * ScreenWidth;
-				float y2 = (0.5f - b.y / b.z ) * ScreenHeight;
-
-				DrawLineEx(
-						{x1, y1},
-						{x2, y2},
-					 	3.0f,
-					 	GREEN);
-			}
+				Vector2 pOne ={copyTriangles[i].points[0].sx, copyTriangles[i].points[0].sy};
+				Vector2 pTwo ={copyTriangles[i].points[1].sx, copyTriangles[i].points[1].sy};
+				Vector2 pThree ={copyTriangles[i].points[2].sx, copyTriangles[i].points[2].sy};
+				DrawTriangle(pOne,pTwo,pThree,WHITE);
 		}
 		DrawText(std::to_string(pitch).c_str(),10,30,20,GREEN);
 		DrawText(std::to_string(pa).c_str(),10,50,20,GREEN);
