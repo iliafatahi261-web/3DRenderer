@@ -10,6 +10,13 @@ struct point
 	int sx, sy, s;
 };
 
+class traingle
+{
+	public:
+	std::vector<point> points[3];
+	Color color;
+};
+
 void rotateY(point& p, float angle)
 {
 	float cos_a = cos(angle);
