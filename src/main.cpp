@@ -161,9 +161,9 @@ int main()
 				copyTriangles[i].points[j].y -= py;
 				copyTriangles[i].points[j].z -= pz;
 				rotateY(copyTriangles[i].points[j], pa);
-				rotateX(copyTriangles[i].points[j], pitch);
-				copyTriangles[i].points[j].sx = (ScreenWidth / 2) + (copyTriangles[i].points[j].x / 2) / copyTriangles[i].points[j].z * 240;
-				copyTriangles[i].points[j].sy = (ScreenHeight / 2) - (copyTriangles[i].points[j].y / 2) / copyTriangles[i].points[j].z * 240;
+				rotateX(copyTriangles[i].points[j], -pitch);
+				copyTriangles[i].points[j].sx = (ScreenWidth / 2) + (copyTriangles[i].points[j].x / copyTriangles[i].points[j].z) * 240;
+				copyTriangles[i].points[j].sy = (ScreenHeight / 2) - (copyTriangles[i].points[j].y / copyTriangles[i].points[j].z) * 240;
 			}
 		}
 		//DrawStuff
@@ -171,6 +171,14 @@ int main()
 		ClearBackground(BLACK);
 		for(int i = 0; i < triangles.size(); i++)
 		{
+				bool isVisible = true;
+				for(int j = 0; j < 3; j++)
+				{
+					if(copyTriangles[i].points[j].z <= 0.1f)
+						isVisible = false;
+				}
+				if(isVisible == false)
+					continue;
 				Vector2 pOne ={copyTriangles[i].points[0].sx, copyTriangles[i].points[0].sy};
 				Vector2 pTwo ={copyTriangles[i].points[1].sx, copyTriangles[i].points[1].sy};
 				Vector2 pThree ={copyTriangles[i].points[2].sx, copyTriangles[i].points[2].sy};
