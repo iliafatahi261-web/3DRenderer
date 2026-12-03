@@ -64,8 +64,15 @@ bool clipLine(point& a , point& b, float nearPlane)
 	return true;
 }
 
-std::vector<triangle> triangles
+class model
 {
+	public:
+	std::vector<triangle> triangles;
+	model(std::vector<triangle> triangles) : triangles(triangles) {;}
+};
+
+model room
+({
     // Wall 0
     triangle({0.000f,-2.5f,5.000f}, {1.767f,-2.5f,4.267f}, {1.767f,2.5f,4.267f}, WHITE),
     triangle({0.000f,-2.5f,5.000f}, {1.767f,2.5f,4.267f}, {0.000f,2.5f,5.000f}, WHITE),
@@ -103,17 +110,17 @@ std::vector<triangle> triangles
     triangle({-4.267f,-2.5f,-1.767f}, {-5.000f,2.5f,0.000f}, {-4.267f,2.5f,-1.767f}, WHITE),
 
     // Wall 6
-    triangle({-5.000f,-2.5f,0.000f}, {-4.267f,-2.5f,1.767f}, {-4.267f,2.5f,1.767f}, WHITE),
-    triangle({-5.000f,-2.5f,0.000f}, {-4.267f,2.5f,1.767f}, {-5.000f,2.5f,0.000f}, WHITE),
-    triangle({-4.267f,-2.5f,1.767f}, {-3.535f,-2.5f,3.535f}, {-3.535f,2.5f,3.535f}, WHITE),
-    triangle({-4.267f,-2.5f,1.767f}, {-3.535f,2.5f,3.535f}, {-4.267f,2.5f,1.767f}, WHITE),
+    triangle({-5.000f,-2.5f,0.000f}, {-4.267f,-2.5f,1.767f}, {-4.267f,2.5f,1.767f}, YELLOW),
+    triangle({-5.000f,-2.5f,0.000f}, {-4.267f,2.5f,1.767f}, {-5.000f,2.5f,0.000f}, BLUE),
+    triangle({-4.267f,-2.5f,1.767f}, {-3.535f,-2.5f,3.535f}, {-3.535f,2.5f,3.535f}, BLUE),
+    triangle({-4.267f,-2.5f,1.767f}, {-3.535f,2.5f,3.535f}, {-4.267f,2.5f,1.767f}, YELLOW),
 
     // Wall 7
     triangle({-3.535f,-2.5f,3.535f}, {-1.767f,-2.5f,4.267f}, {-1.767f,2.5f,4.267f}, WHITE),
     triangle({-3.535f,-2.5f,3.535f}, {-1.767f,2.5f,4.267f}, {-3.535f,2.5f,3.535f}, WHITE),
     triangle({-1.767f,-2.5f,4.267f}, {0.000f,-2.5f,5.000f}, {0.000f,2.5f,5.000f}, WHITE),
     triangle({-1.767f,-2.5f,4.267f}, {0.000f,2.5f,5.000f}, {-1.767f,2.5f,4.267f}, WHITE),
-};
+});
 
 int main()
 {
@@ -151,9 +158,9 @@ int main()
 		if(pa > (3.14 * 2)) pa -= (3.14 * 2);
 		if(pa < -(3.14 * 2)) pa += (3.14 * 2);
 		
-		std::vector<triangle> copyTriangles = triangles;
+		std::vector<triangle> copyTriangles = room.triangles;
 		//DoCalculations
-		for(int i = 0; i < triangles.size(); ++i)
+		for(int i = 0; i < room.triangles.size(); ++i)
 		{
 			for(int j = 0; j < 3; j++)
 			{
@@ -169,7 +176,7 @@ int main()
 		//DrawStuff
 		BeginDrawing();
 		ClearBackground(BLACK);
-		for(int i = 0; i < triangles.size(); i++)
+		for(int i = 0; i < room.triangles.size(); i++)
 		{
 				bool isVisible = true;
 				for(int j = 0; j < 3; j++)
@@ -182,7 +189,7 @@ int main()
 				Vector2 pOne ={copyTriangles[i].points[0].sx, copyTriangles[i].points[0].sy};
 				Vector2 pTwo ={copyTriangles[i].points[1].sx, copyTriangles[i].points[1].sy};
 				Vector2 pThree ={copyTriangles[i].points[2].sx, copyTriangles[i].points[2].sy};
-				DrawTriangle(pOne,pTwo,pThree,WHITE);
+				DrawTriangle(pOne,pTwo,pThree,copyTriangles[i].color);
 		}
 		DrawText(std::to_string(pitch).c_str(),10,30,20,GREEN);
 		DrawText(std::to_string(pa).c_str(),10,50,20,GREEN);
