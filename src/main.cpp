@@ -7,7 +7,7 @@ struct point
 {
 	public:
 	float x, y, z;
-	int sx, sy, s;
+	float sx, sy, s;
 };
 
 class triangle
@@ -105,33 +105,32 @@ int main()
 	InitWindow(ScreenWidth, ScreenHeight, "Basic 3DRenderer");
 	SetTargetFPS(60);
 
-	float px = 0, py = 0, pz = 0, pa = 0, pms = 3.0f, prs = 1.5f; //player speed
-	float pitch = 0;
+	float px = 0, py = 0, pz = 0, pxa = 0, pya = 0, pms = 3.0f, prs = 1.5f; //player speed
 	//const float nearPlane = 0.1f;
 	while(!WindowShouldClose())
 	{
 		int maxPitch = 1.4f;
 		//GetInput
 		if(IsKeyDown(KEY_LEFT))
-			pa -= prs * GetFrameTime();
+			pxa -= prs * GetFrameTime();
 		if(IsKeyDown(KEY_RIGHT))
-			pa += prs * GetFrameTime();
+			pxa += prs * GetFrameTime();
 		if(IsKeyDown(KEY_W))
 		{
-			px += (pms * GetFrameTime()) * sin(pa);
-			pz += (pms * GetFrameTime()) * cos(pa);
+			px += (pms * GetFrameTime()) * sin(pxa);
+			pz += (pms * GetFrameTime()) * cos(pxa);
 		}
 		if(IsKeyDown(KEY_S))
 		{
-			px -= (pms * GetFrameTime()) * sin(pa); 
-			pz -= (pms * GetFrameTime()) * cos(pa);
+			px -= (pms * GetFrameTime()) * sin(pxa); 
+			pz -= (pms * GetFrameTime()) * cos(pxa);
 		}
-		if(IsKeyDown(KEY_UP) && pitch < maxPitch)
-			pitch += prs * GetFrameTime();
-		if(IsKeyDown(KEY_DOWN) && pitch > -maxPitch)
-			pitch -= prs * GetFrameTime();
-		if(pa > (3.14 * 2)) pa -= (3.14 * 2);
-		if(pa < -(3.14 * 2)) pa += (3.14 * 2);
+		if(IsKeyDown(KEY_UP) && pya < maxPitch)
+			pya += prs * GetFrameTime();
+		if(IsKeyDown(KEY_DOWN) && pya > -maxPitch)
+			pya -= prs * GetFrameTime();
+		if(pxa > (3.14 * 2)) pxa -= (3.14 * 2);
+		if(pxa < -(3.14 * 2)) pxa += (3.14 * 2);
 		
 		std::vector<triangle> copyTriangles = room.triangles;
 		//DoCalculations
@@ -142,8 +141,8 @@ int main()
 				copyTriangles[i].points[j].x -= px;
 				copyTriangles[i].points[j].y -= py;
 				copyTriangles[i].points[j].z -= pz;
-				rotateY(copyTriangles[i].points[j], pa);
-				rotateX(copyTriangles[i].points[j], -pitch);
+				rotateY(copyTriangles[i].points[j], pxa);
+				rotateX(copyTriangles[i].points[j], -pya);
 				copyTriangles[i].points[j].sx = (ScreenWidth / 2) + (copyTriangles[i].points[j].x / copyTriangles[i].points[j].z) * 240;
 				copyTriangles[i].points[j].sy = (ScreenHeight / 2) - (copyTriangles[i].points[j].y / copyTriangles[i].points[j].z) * 240;
 			}
@@ -166,8 +165,8 @@ int main()
 				Vector2 pThree ={copyTriangles[i].points[2].sx, copyTriangles[i].points[2].sy};
 				DrawTriangle(pOne,pTwo,pThree,copyTriangles[i].color);
 		}
-		DrawText(std::to_string(pitch).c_str(),10,30,20,GREEN);
-		DrawText(std::to_string(pa).c_str(),10,50,20,GREEN);
+		DrawText(std::to_string(pya).c_str(),10,30,20,GREEN);
+		DrawText(std::to_string(pxa).c_str(),10,50,20,GREEN);
 		DrawFPS(10,10);
 		EndDrawing();
 	}
