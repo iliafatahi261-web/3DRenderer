@@ -2,6 +2,8 @@
 #include <vector>
 #include <cmath>
 #include <string>
+#include <fstream>
+#include <sstream>
 
 struct point
 {
@@ -19,14 +21,46 @@ class triangle
 	: points{a, b, c}, color(color){}
 };
 
-void rotateY(point& p, float angle)
+class model
 {
-	float cos_a = cos(angle);
-	float sin_a = sin(angle);
-	float x = (p.x * cos_a - p.z * sin_a);
-	float z = (p.x * sin_a + p.z * cos_a);
-	p.x = x;
-	p.z = z;
+	public:
+	std::vector<triangle> triangles;
+	//model(std::vector<triangle> triangles) : triangles(triangles) {;}
+	void readFile(std::ifstream& file);
+};
+
+void model::readFile(std::ifstream& file)
+{
+	std::string line;
+	std::vector<point> points;
+	
+	while(std::getline(file, line))
+	{
+		std::stringstream ss(line);
+		char type;
+		ss >> type;
+
+		if(type == 'v')
+		{
+			point p;
+			ss >> p.x >> p.y >> p.z;
+			points.push_back(p);
+
+		}
+		if(type == 'f')
+		{
+			int a, b, c;
+			ss >> a >> b >> c;
+			triangles.push_back
+			(
+			triangle{
+			points[a - 1],
+			points[b - 1],
+			points[c - 1],
+			WHITE}
+			);
+		}
+	}
 }
 
 void rotateX(point& p, float angle)
@@ -39,14 +73,17 @@ void rotateX(point& p, float angle)
 	p.z = z;
 }
 
-class model
+void rotateY(point& p, float angle)
 {
-	public:
-	std::vector<triangle> triangles;
-	model(std::vector<triangle> triangles) : triangles(triangles) {;}
-};
+	float cos_a = cos(angle);
+	float sin_a = sin(angle);
+	float x = (p.x * cos_a - p.z * sin_a);
+	float z = (p.x * sin_a + p.z * cos_a);
+	p.x = x;
+	p.z = z;
+}
 
-model room
+/*model room
 ({
     // Wall 0
     triangle({0.000f,-2.5f,5.000f}, {1.767f,-2.5f,4.267f}, {1.767f,2.5f,4.267f}, WHITE),
@@ -95,7 +132,7 @@ model room
     triangle({-3.535f,-2.5f,3.535f}, {-1.767f,2.5f,4.267f}, {-3.535f,2.5f,3.535f}, WHITE),
     triangle({-1.767f,-2.5f,4.267f}, {0.000f,-2.5f,5.000f}, {0.000f,2.5f,5.000f}, WHITE),
     triangle({-1.767f,-2.5f,4.267f}, {0.000f,2.5f,5.000f}, {-1.767f,2.5f,4.267f}, WHITE),
-});
+});*/
 
 int main()
 {
@@ -105,8 +142,13 @@ int main()
 	InitWindow(ScreenWidth, ScreenHeight, "Basic 3DRenderer");
 	SetTargetFPS(60);
 
-	float px = 0, py = 0, pz = 0, pxa = 0, pya = 0, pms = 3.0f, prs = 1.5f; //player speed
-	//const float nearPlane = 0.1f;
+	float px = 0, py = 0, pz = 0, pxa = 0, pya = 0, pms = 3.0f, prs = 1.5f; 
+	const float NearPlane = 0.1f;
+	model room;
+	std::ifstream file;
+	file.open("../models/simpleCube.obj");
+	room.readFile(file);
+	file.close();
 	while(!WindowShouldClose())
 	{
 		int maxPitch = 1.4f;
@@ -155,7 +197,7 @@ int main()
 				bool isVisible = true;
 				for(int j = 0; j < 3; j++)
 				{
-					if(copyTriangles[i].points[j].z <= 0.1f)
+					if(copyTriangles[i].points[j].z <= NearPlane)
 						isVisible = false;
 				}
 				if(isVisible == false)
