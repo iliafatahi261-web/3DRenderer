@@ -39,31 +39,6 @@ void rotateX(point& p, float angle)
 	p.z = z;
 }
 
-bool clipLine(point& a , point& b, float nearPlane)
-{
-	bool aBehind = a.z < nearPlane;
-	bool bBehind = b.z < nearPlane;
-
-	if(aBehind && bBehind)
-		return false;
-	if(aBehind || bBehind)
-	{
-		float t = (nearPlane - a.z) / (b.z - a.z);
-
-		point inter;
-
-		inter.x = a.x + t * (b.x - a.x);
-		inter.y = a.y + t * (b.y - a.y);
-		inter.z = nearPlane;
-
-		if(aBehind)
-			a = inter;
-		else 
-			b = inter;
-	}
-	return true;
-}
-
 class model
 {
 	public:
