@@ -8,7 +8,7 @@
 struct point
 {
 	public:
-	float x, y, z;
+	float x, y, z, u, v;
 	float sx, sy, s;
 };
 
@@ -17,8 +17,9 @@ class triangle
 	public:
 	std::vector<point> points;
 	Color color;
-	triangle(point a, point b, point c, Color color)
-	: points{a, b, c}, color(color){}
+	Texture2D t;
+	triangle(const point& a, const point& b, const point& c, const Texture2D& t)
+	: points{a, b, c}, color(color) ,t(t){}
 };
 
 class model
@@ -33,7 +34,8 @@ void model::readFile(std::ifstream& file)
 {
 	std::string line;
 	std::vector<point> points;
-	
+	std::vector<Texture2D> textures;
+	std::vector<Color> colors;
 	while(std::getline(file, line))
 	{
 		std::stringstream ss(line);
@@ -43,22 +45,39 @@ void model::readFile(std::ifstream& file)
 		if(type == 'v')
 		{
 			point p;
-			ss >> p.x >> p.y >> p.z;
+			ss >> p.x >> p.y >> p.z >> p.u >> p.v;
 			points.push_back(p);
 
 		}
-		if(type == 'f')
+		else if(type == 't')
 		{
-			int a, b, c;
-			ss >> a >> b >> c;
-			triangles.push_back
-			(
-			triangle{
-			points[a - 1],
-			points[b - 1],
-			points[c - 1],
-			WHITE}
-			);
+			std::string textureName;
+			ss >> textureName;
+
+			Texture2D texture = LoadTexture(textureName.c_str());
+			textures.push_back(texture);
+		}
+		else if(type == 'c')
+		{
+			int r, g, b;
+			ss >> r >> g >> b;
+			colors.push_back({r, g, b});
+		}
+		else if(type == 'f')
+		{
+			std::string vertex;
+			int a, b, c, tIndex;
+			char slash;
+
+			ss >> tIndex >> a >> b >> c;
+
+			point p1 = points[a];
+			point p2 = points[b];
+			point p3 = points[b];
+			
+			Texture2D texture;
+			texture.LoadTexture(textures[t]);
+			triangles.push_back({p1, p2, p3, texture, WHITE});
 		}
 	}
 }
@@ -82,58 +101,6 @@ void rotateY(point& p, float angle)
 	p.x = x;
 	p.z = z;
 }
-
-/*model room
-({
-    // Wall 0
-    triangle({0.000f,-2.5f,5.000f}, {1.767f,-2.5f,4.267f}, {1.767f,2.5f,4.267f}, WHITE),
-    triangle({0.000f,-2.5f,5.000f}, {1.767f,2.5f,4.267f}, {0.000f,2.5f,5.000f}, WHITE),
-    triangle({1.767f,-2.5f,4.267f}, {3.535f,-2.5f,3.535f}, {3.535f,2.5f,3.535f}, WHITE),
-    triangle({1.767f,-2.5f,4.267f}, {3.535f,2.5f,3.535f}, {1.767f,2.5f,4.267f}, WHITE),
-
-    // Wall 1
-    triangle({3.535f,-2.5f,3.535f}, {4.267f,-2.5f,1.767f}, {4.267f,2.5f,1.767f}, WHITE),
-    triangle({3.535f,-2.5f,3.535f}, {4.267f,2.5f,1.767f}, {3.535f,2.5f,3.535f}, WHITE),
-    triangle({4.267f,-2.5f,1.767f}, {5.000f,-2.5f,0.000f}, {5.000f,2.5f,0.000f}, WHITE),
-    triangle({4.267f,-2.5f,1.767f}, {5.000f,2.5f,0.000f}, {4.267f,2.5f,1.767f}, WHITE),
-
-    // Wall 2
-    triangle({5.000f,-2.5f,0.000f}, {4.267f,-2.5f,-1.767f}, {4.267f,2.5f,-1.767f}, WHITE),
-    triangle({5.000f,-2.5f,0.000f}, {4.267f,2.5f,-1.767f}, {5.000f,2.5f,0.000f}, WHITE),
-    triangle({4.267f,-2.5f,-1.767f}, {3.535f,-2.5f,-3.535f}, {3.535f,2.5f,-3.535f}, WHITE),
-    triangle({4.267f,-2.5f,-1.767f}, {3.535f,2.5f,-3.535f}, {4.267f,2.5f,-1.767f}, WHITE),
-
-    // Wall 3
-    triangle({3.535f,-2.5f,-3.535f}, {1.767f,-2.5f,-4.267f}, {1.767f,2.5f,-4.267f}, WHITE),
-    triangle({3.535f,-2.5f,-3.535f}, {1.767f,2.5f,-4.267f}, {3.535f,2.5f,-3.535f}, WHITE),
-    triangle({1.767f,-2.5f,-4.267f}, {0.000f,-2.5f,-5.000f}, {0.000f,2.5f,-5.000f}, WHITE),
-    triangle({1.767f,-2.5f,-4.267f}, {0.000f,2.5f,-5.000f}, {1.767f,2.5f,-4.267f}, WHITE),
-
-    // Wall 4
-    triangle({0.000f,-2.5f,-5.000f}, {-1.767f,-2.5f,-4.267f}, {-1.767f,2.5f,-4.267f}, WHITE),
-    triangle({0.000f,-2.5f,-5.000f}, {-1.767f,2.5f,-4.267f}, {0.000f,2.5f,-5.000f}, WHITE),
-    triangle({-1.767f,-2.5f,-4.267f}, {-3.535f,-2.5f,-3.535f}, {-3.535f,2.5f,-3.535f}, WHITE),
-    triangle({-1.767f,-2.5f,-4.267f}, {-3.535f,2.5f,-3.535f}, {-1.767f,2.5f,-4.267f}, WHITE),
-
-    // Wall 5
-    triangle({-3.535f,-2.5f,-3.535f}, {-4.267f,-2.5f,-1.767f}, {-4.267f,2.5f,-1.767f}, WHITE),
-    triangle({-3.535f,-2.5f,-3.535f}, {-4.267f,2.5f,-1.767f}, {-3.535f,2.5f,-3.535f}, WHITE),
-    triangle({-4.267f,-2.5f,-1.767f}, {-5.000f,-2.5f,0.000f}, {-5.000f,2.5f,0.000f}, WHITE),
-    triangle({-4.267f,-2.5f,-1.767f}, {-5.000f,2.5f,0.000f}, {-4.267f,2.5f,-1.767f}, WHITE),
-
-    // Wall 6
-    triangle({-5.000f,-2.5f,0.000f}, {-4.267f,-2.5f,1.767f}, {-4.267f,2.5f,1.767f}, YELLOW),
-    triangle({-5.000f,-2.5f,0.000f}, {-4.267f,2.5f,1.767f}, {-5.000f,2.5f,0.000f}, BLUE),
-    triangle({-4.267f,-2.5f,1.767f}, {-3.535f,-2.5f,3.535f}, {-3.535f,2.5f,3.535f}, BLUE),
-    triangle({-4.267f,-2.5f,1.767f}, {-3.535f,2.5f,3.535f}, {-4.267f,2.5f,1.767f}, YELLOW),
-
-    // Wall 7
-    triangle({-3.535f,-2.5f,3.535f}, {-1.767f,-2.5f,4.267f}, {-1.767f,2.5f,4.267f}, WHITE),
-    triangle({-3.535f,-2.5f,3.535f}, {-1.767f,2.5f,4.267f}, {-3.535f,2.5f,3.535f}, WHITE),
-    triangle({-1.767f,-2.5f,4.267f}, {0.000f,-2.5f,5.000f}, {0.000f,2.5f,5.000f}, WHITE),
-    triangle({-1.767f,-2.5f,4.267f}, {0.000f,2.5f,5.000f}, {-1.767f,2.5f,4.267f}, WHITE),
-});*/
-
 int main()
 {
 
@@ -141,14 +108,36 @@ int main()
 	const int ScreenWidth = 480;
 	InitWindow(ScreenWidth, ScreenHeight, "Basic 3DRenderer");
 	SetTargetFPS(60);
+	model room;
 
+	room.triangles =
+       	{
+		// Back face
+		triangle{{-1, -1, -1}, {-1,  1, -1}, { 1,  1, -1}, WHITE},
+		triangle{{-1, -1, -1}, { 1,  1, -1}, { 1, -1, -1}, WHITE},
+
+		// Front face
+		triangle{{-1, -1,  1}, { 1, -1,  1}, { 1,  1,  1}, WHITE},
+		triangle{{-1, -1,  1}, { 1,  1,  1}, {-1,  1,  1}, WHITE},
+
+		// Bottom face
+		triangle{{-1, -1, -1}, { 1, -1, -1}, { 1, -1,  1}, WHITE},
+		triangle{{-1, -1, -1}, { 1, -1,  1}, {-1, -1,  1}, WHITE},
+
+		// Right face
+		triangle{{ 1, -1, -1}, { 1,  1, -1}, { 1,  1,  1}, WHITE},
+		triangle{{ 1, -1, -1}, { 1,  1,  1}, { 1, -1,  1}, WHITE},
+	
+		// Top face
+		triangle{{ 1,  1, -1}, {-1,  1, -1}, {-1,  1,  1}, WHITE},
+		triangle{{ 1,  1, -1}, {-1,  1,  1}, { 1,  1,  1}, WHITE},
+
+		// Left face
+		triangle{{-1,  1, -1}, {-1, -1, -1}, {-1, -1,  1}, WHITE},
+		triangle{{-1,  1, -1}, {-1, -1,  1}, {-1,  1,  1}, WHITE}
+	};
 	float px = 0, py = 0, pz = 0, pxa = 0, pya = 0, pms = 3.0f, prs = 1.5f; 
 	const float NearPlane = 0.1f;
-	model room;
-	std::ifstream file;
-	file.open("../models/simpleCube.obj");
-	room.readFile(file);
-	file.close();
 	while(!WindowShouldClose())
 	{
 		int maxPitch = 1.4f;
