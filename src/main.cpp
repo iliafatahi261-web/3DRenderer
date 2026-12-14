@@ -17,9 +17,9 @@ class triangle
 	public:
 	std::vector<point> points;
 	Color color;
-	Texture2D t;
-	triangle(const point& a, const point& b, const point& c, const Texture2D& t)
-	: points{a, b, c}, color(color) ,t(t){}
+	Texture2D texture;
+	triangle(const point a, const point b, const point c, const Texture2D texture, const Color color)
+	: points{a, b, c}, color(color) ,texture(texture){}
 };
 
 class model
@@ -40,9 +40,9 @@ void model::readFile(std::ifstream& file)
 	{
 		std::stringstream ss(line);
 		char type;
-		ss >> type;
-
-		if(type == 'v')
+		if(!(ss >> type))
+			continue;
+		else if(type == 'v')
 		{
 			point p;
 			ss >> p.x >> p.y >> p.z >> p.u >> p.v;
@@ -53,31 +53,43 @@ void model::readFile(std::ifstream& file)
 		{
 			std::string textureName;
 			ss >> textureName;
-
-			Texture2D texture = LoadTexture(textureName.c_str());
-			textures.push_back(texture);
+			
+			if(textureName == "none")
+			{
+				Texture2D texture = {0};
+				textures.push_back(texture);
+			}
+			else
+			{
+				Texture2D texture = LoadTexture(textureName.c_str());
+				textures.push_back(texture);
+			}
 		}
 		else if(type == 'c')
 		{
 			int r, g, b;
 			ss >> r >> g >> b;
-			colors.push_back({r, g, b});
+			colors.push_back({
+					(unsigned char)r,
+				       	(unsigned char)g,
+				       	(unsigned char)b,
+					255});
 		}
 		else if(type == 'f')
 		{
 			std::string vertex;
 			int a, b, c, tIndex;
 			char slash;
+			int cIndex;
 
-			ss >> tIndex >> a >> b >> c;
+			ss >> tIndex >> a >> b >> c >> cIndex;
 
 			point p1 = points[a];
 			point p2 = points[b];
-			point p3 = points[b];
+			point p3 = points[c];
 			
-			Texture2D texture;
-			texture.LoadTexture(textures[t]);
-			triangles.push_back({p1, p2, p3, texture, WHITE});
+			Color color;
+			triangles.push_back({p1, p2, p3, textures[tIndex], colors[cIndex]});
 		}
 	}
 }
@@ -108,35 +120,13 @@ int main()
 	const int ScreenWidth = 480;
 	InitWindow(ScreenWidth, ScreenHeight, "Basic 3DRenderer");
 	SetTargetFPS(60);
+
 	model room;
+	std::ifstream file("../models/simpleCube.model");
+	room.readFile(file);
+	file.close();
 
-	room.triangles =
-       	{
-		// Back face
-		triangle{{-1, -1, -1}, {-1,  1, -1}, { 1,  1, -1}, WHITE},
-		triangle{{-1, -1, -1}, { 1,  1, -1}, { 1, -1, -1}, WHITE},
-
-		// Front face
-		triangle{{-1, -1,  1}, { 1, -1,  1}, { 1,  1,  1}, WHITE},
-		triangle{{-1, -1,  1}, { 1,  1,  1}, {-1,  1,  1}, WHITE},
-
-		// Bottom face
-		triangle{{-1, -1, -1}, { 1, -1, -1}, { 1, -1,  1}, WHITE},
-		triangle{{-1, -1, -1}, { 1, -1,  1}, {-1, -1,  1}, WHITE},
-
-		// Right face
-		triangle{{ 1, -1, -1}, { 1,  1, -1}, { 1,  1,  1}, WHITE},
-		triangle{{ 1, -1, -1}, { 1,  1,  1}, { 1, -1,  1}, WHITE},
-	
-		// Top face
-		triangle{{ 1,  1, -1}, {-1,  1, -1}, {-1,  1,  1}, WHITE},
-		triangle{{ 1,  1, -1}, {-1,  1,  1}, { 1,  1,  1}, WHITE},
-
-		// Left face
-		triangle{{-1,  1, -1}, {-1, -1, -1}, {-1, -1,  1}, WHITE},
-		triangle{{-1,  1, -1}, {-1, -1,  1}, {-1,  1,  1}, WHITE}
-	};
-	float px = 0, py = 0, pz = 0, pxa = 0, pya = 0, pms = 3.0f, prs = 1.5f; 
+	float px = 0, py = 0, pz = -4, pxa = 0, pya = 0, pms = 3.0f, prs = 1.5f; 
 	const float NearPlane = 0.1f;
 	while(!WindowShouldClose())
 	{
