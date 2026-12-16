@@ -146,6 +146,15 @@ int main()
 			px -= (pms * GetFrameTime()) * sin(pxa); 
 			pz -= (pms * GetFrameTime()) * cos(pxa);
 		}
+		if(IsKeyDown(KEY_E))
+		{
+			py += pms * GetFrameTime();
+
+		}
+		if(IsKeyDown(KEY_Q))
+		{
+			py -= pms * GetFrameTime();
+		}
 		if(IsKeyDown(KEY_UP) && pya < maxPitch)
 			pya += prs * GetFrameTime();
 		if(IsKeyDown(KEY_DOWN) && pya > -maxPitch)
@@ -164,8 +173,8 @@ int main()
 				copyTriangles[i].points[j].z -= pz;
 				rotateY(copyTriangles[i].points[j], pxa);
 				rotateX(copyTriangles[i].points[j], -pya);
-				copyTriangles[i].points[j].sx = (ScreenWidth / 2) + (copyTriangles[i].points[j].x / copyTriangles[i].points[j].z) * 240;
-				copyTriangles[i].points[j].sy = (ScreenHeight / 2) - (copyTriangles[i].points[j].y / copyTriangles[i].points[j].z) * 240;
+				copyTriangles[i].points[j].sx = (ScreenWidth / 2) + (copyTriangles[i].points[j].x / copyTriangles[i].points[j].z) *  ScreenWidth/2;
+				copyTriangles[i].points[j].sy = (ScreenHeight / 2) - (copyTriangles[i].points[j].y / copyTriangles[i].points[j].z) * ScreenHeight/2;
 			}
 		}
 		//DrawStuff
@@ -181,10 +190,11 @@ int main()
 				}
 				if(isVisible == false)
 					continue;
-				Vector2 pOne ={copyTriangles[i].points[0].sx, copyTriangles[i].points[0].sy};
-				Vector2 pTwo ={copyTriangles[i].points[1].sx, copyTriangles[i].points[1].sy};
-				Vector2 pThree ={copyTriangles[i].points[2].sx, copyTriangles[i].points[2].sy};
-				DrawTriangle(pOne,pTwo,pThree,copyTriangles[i].color);
+				Vector2 pOne = {copyTriangles[i].points[0].sx, copyTriangles[i].points[0].sy};
+				Vector2 pTwo = {copyTriangles[i].points[1].sx, copyTriangles[i].points[1].sy};
+				Vector2 pThree = {copyTriangles[i].points[2].sx, copyTriangles[i].points[2].sy};
+				DrawTriangle(pOne, pTwo, pThree, room.triangles[i].color);
+
 		}
 		DrawText(std::to_string(pya).c_str(),10,30,20,GREEN);
 		DrawText(std::to_string(pxa).c_str(),10,50,20,GREEN);
