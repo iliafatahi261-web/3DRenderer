@@ -67,13 +67,26 @@ void model::readFile(std::ifstream& file)
 		}
 		else if(type == 'c')
 		{
+			std::string c;
+			ss >> c;
 			int r, g, b;
-			ss >> r >> g >> b;
+			if(c == "WHITE")
+			{
+				r = 255;
+				b = 255;
+				g = 255;
+			}
+			else
+			{
+				r = std::stoi(c);
+				ss >> g >> b;
+			}
 			colors.push_back({
-					(unsigned char)r,
-				       	(unsigned char)g,
-				       	(unsigned char)b,
-					255});
+						(unsigned char)r,
+				       		(unsigned char)g,
+					       	(unsigned char)b,
+						255});
+
 		}
 		else if(type == 'f')
 		{
@@ -82,7 +95,7 @@ void model::readFile(std::ifstream& file)
 			char slash;
 			int cIndex;
 
-			ss >> tIndex >> a >> b >> c >> cIndex;
+			ss >> tIndex >> cIndex >> a >> b >> c;
 
 			point p1 = points[a];
 			point p2 = points[b];
