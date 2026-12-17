@@ -70,11 +70,33 @@ void model::readFile(std::ifstream& file)
 			std::string c;
 			ss >> c;
 			int r, g, b;
-			if(c == "WHITE")
+			if (c == "WHITE")
+			{
+				r = g = b = 255;
+			}
+			else if(c == "GREEN")
+			{
+				r = b = 0;
+				g = 255;
+			}
+			else if(c == "BLUE")
+			{
+				r = g = 0;
+				b = 255;
+			}
+			else if(c == "RED")
 			{
 				r = 255;
-				b = 255;
-				g = 255;
+				g = b = 0;
+			}
+			else if(c == "BLACK")
+			{
+				r = g = b = 0;
+			}
+			else if(c == "TEAL")
+			{
+				r = 0;
+				g = b = 192;
 			}
 			else
 			{

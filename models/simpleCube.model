@@ -12,11 +12,11 @@ v -1  1  1 0 1
 t none
 
 # Colors: r g b
-c 255 0 0
-c 0 255 0
-c 0 0 255
-c 255 255 0
-c 255 0 255
+c GREEN
+c RED
+c BLUE
+c BLACK
+c TEAL
 c WHITE
 
 # Faces: textureIndex colorIndex vertexA vertexB vertexC
