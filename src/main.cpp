@@ -27,7 +27,7 @@ class model
 	public:
 	std::vector<triangle> triangles;
 	//model(std::vector<triangle> triangles) : triangles(triangles) {;}
-	void readFile(std::ifstream& file, std::ifstream& palleteFile);
+	void readFile(std::ifstream& file);
 };
 
 struct palleteColor
@@ -46,27 +46,13 @@ int getColorInPallete(std::string color ,Color putColor, std::vector<palleteColo
 	}
 	return -1;
 }
-void model::readFile(std::ifstream& file, std::ifstream& palleteFile)
+void model::readFile(std::ifstream& file)
 {
 	std::string line;
 	std::vector<point> points;
 	std::vector<Texture2D> textures;
 	std::vector<Color> colors;
 	std::vector<palleteColor> pallete;
-	while(std::getline(palleteFile, line))
-	{
-		std::stringstream ss(line);
-		std::cout << line;
-		std::string name;
-		int r, g, b;
-		ss >> name >> r >> g >> b;
-		palleteColor currentColor = {r, g, b, 255, name};
-		pallete.push_back(currentColor);
-	}
-	for(int i = 0; i < pallete.size(); i++)
-	{
-	//	std::cout << pallete[i].name << ": " << pallete[i].color.r << ", " << pallete[i].color.g << ", " << pallete[i].color.b;
-	}
 
 	while(std::getline(file, line))
 	{
@@ -74,6 +60,22 @@ void model::readFile(std::ifstream& file, std::ifstream& palleteFile)
 		char type;
 		if(!(ss >> type))
 			continue;
+		else if(type == 'p')
+		{
+			std::string palleteAddress;
+			ss >> palleteAddress;
+			std::ifstream palleteFile(palleteAddress);
+			while(std::getline(palleteFile, line))
+			{
+				std::stringstream ss(line);
+				std::cout << line;
+				std::string name;
+				int r, g, b;
+				ss >> name >> r >> g >> b;
+				palleteColor currentColor = {r, g, b, 255, name};
+				pallete.push_back(currentColor);
+			}
+		}
 		else if(type == 'v')
 		{
 			point p;
@@ -158,8 +160,7 @@ int main()
 
 	model room;
 	std::ifstream file("../models/simpleCube.model");
-	std::ifstream palleteFile("../models/pallete.pallete");
-	room.readFile(file, palleteFile);
+	room.readFile(file);
 	file.close();
 
 	InitWindow(ScreenWidth, ScreenHeight, "Basic 3DRenderer");
