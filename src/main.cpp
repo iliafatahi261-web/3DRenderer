@@ -4,7 +4,7 @@
 #include <string>
 #include <fstream>
 #include <sstream>
-
+#include <iostream>
 struct point
 {
 	public:
@@ -27,15 +27,47 @@ class model
 	public:
 	std::vector<triangle> triangles;
 	//model(std::vector<triangle> triangles) : triangles(triangles) {;}
-	void readFile(std::ifstream& file);
+	void readFile(std::ifstream& file, std::ifstream& palleteFile);
 };
 
-void model::readFile(std::ifstream& file)
+struct palleteColor
+{
+	Color color;
+	std::string name;
+};
+int getColorInPallete(std::string color ,Color putColor, std::vector<palleteColor> pallete)
+{
+	for(int i = 0; i < pallete.size(); i++)
+	{
+		if(color == pallete[i].name)
+		{
+			return i;
+		}
+	}
+	return -1;
+}
+void model::readFile(std::ifstream& file, std::ifstream& palleteFile)
 {
 	std::string line;
 	std::vector<point> points;
 	std::vector<Texture2D> textures;
 	std::vector<Color> colors;
+	std::vector<palleteColor> pallete;
+	while(std::getline(palleteFile, line))
+	{
+		std::stringstream ss(line);
+		std::cout << line;
+		std::string name;
+		int r, g, b;
+		ss >> name >> r >> g >> b;
+		palleteColor currentColor = {r, g, b, 255, name};
+		pallete.push_back(currentColor);
+	}
+	for(int i = 0; i < pallete.size(); i++)
+	{
+	//	std::cout << pallete[i].name << ": " << pallete[i].color.r << ", " << pallete[i].color.g << ", " << pallete[i].color.b;
+	}
+
 	while(std::getline(file, line))
 	{
 		std::stringstream ss(line);
@@ -53,61 +85,31 @@ void model::readFile(std::ifstream& file)
 		{
 			std::string textureName;
 			ss >> textureName;
-			
+			Texture2D texture;
 			if(textureName == "none")
-			{
-				Texture2D texture = {0};
-				textures.push_back(texture);
-			}
+				texture = {0};
 			else
-			{
-				Texture2D texture = LoadTexture(textureName.c_str());
-				textures.push_back(texture);
-			}
+				texture = LoadTexture(textureName.c_str());
+
+			textures.push_back(texture);
 		}
 		else if(type == 'c')
 		{
 			std::string c;
 			ss >> c;
+			Color color;
 			int r, g, b;
-			if (c == "WHITE")
+			if(getColorInPallete(c, color, pallete) != -1)
 			{
-				r = g = b = 255;
-			}
-			else if(c == "GREEN")
-			{
-				r = b = 0;
-				g = 255;
-			}
-			else if(c == "BLUE")
-			{
-				r = g = 0;
-				b = 255;
-			}
-			else if(c == "RED")
-			{
-				r = 255;
-				g = b = 0;
-			}
-			else if(c == "BLACK")
-			{
-				r = g = b = 0;
-			}
-			else if(c == "TEAL")
-			{
-				r = 0;
-				g = b = 192;
+				color = pallete[getColorInPallete(c, color, pallete)].color;
 			}
 			else
 			{
 				r = std::stoi(c);
 				ss >> g >> b;
+				color = {r, g, b, 255};
 			}
-			colors.push_back({
-						(unsigned char)r,
-				       		(unsigned char)g,
-					       	(unsigned char)b,
-						255});
+			colors.push_back(color);
 
 		}
 		else if(type == 'f')
@@ -153,14 +155,15 @@ int main()
 
 	const int ScreenHeight = 480;
 	const int ScreenWidth = 480;
-	InitWindow(ScreenWidth, ScreenHeight, "Basic 3DRenderer");
-	SetTargetFPS(60);
 
 	model room;
 	std::ifstream file("../models/simpleCube.model");
-	room.readFile(file);
+	std::ifstream palleteFile("../models/pallete.pallete");
+	room.readFile(file, palleteFile);
 	file.close();
 
+	InitWindow(ScreenWidth, ScreenHeight, "Basic 3DRenderer");
+	SetTargetFPS(60);
 	float px = 0, py = 0, pz = -4, pxa = 0, pya = 0, pms = 3.0f, prs = 1.5f; 
 	const float NearPlane = 0.1f;
 	while(!WindowShouldClose())
