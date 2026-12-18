@@ -70,9 +70,9 @@ void model::readFile(std::ifstream& file)
 				std::stringstream ss(line);
 				std::cout << line;
 				std::string name;
-				int r, g, b;
-				ss >> name >> r >> g >> b;
-				palleteColor currentColor = {r, g, b, 255, name};
+				int r, g, b, a;
+				ss >> name >> r >> g >> b >> a;
+				palleteColor currentColor = {r, g, b, a, name};
 				pallete.push_back(currentColor);
 			}
 		}
@@ -100,7 +100,7 @@ void model::readFile(std::ifstream& file)
 			std::string c;
 			ss >> c;
 			Color color;
-			int r, g, b;
+			int r, g, b, a;
 			if(getColorInPallete(c, color, pallete) != -1)
 			{
 				color = pallete[getColorInPallete(c, color, pallete)].color;
@@ -108,8 +108,8 @@ void model::readFile(std::ifstream& file)
 			else
 			{
 				r = std::stoi(c);
-				ss >> g >> b;
-				color = {r, g, b, 255};
+				ss >> g >> b >> a;
+				color = {r, g, b, a};
 			}
 			colors.push_back(color);
 
@@ -170,7 +170,9 @@ int main()
 	while(!WindowShouldClose())
 	{
 		int maxPitch = 1.4f;
-		//GetInput
+		//GetInpu
+		float wheel = GetMouseWheelMove();
+		int wheelMultiplier = 3;
 		if(IsKeyDown(KEY_LEFT))
 			pxa -= prs * GetFrameTime();
 		if(IsKeyDown(KEY_RIGHT))
@@ -179,11 +181,35 @@ int main()
 		{
 			px += (pms * GetFrameTime()) * sin(pxa);
 			pz += (pms * GetFrameTime()) * cos(pxa);
+			py -= (pms * GetFrameTime()) * sin(pya);
 		}
 		if(IsKeyDown(KEY_S))
 		{
 			px -= (pms * GetFrameTime()) * sin(pxa); 
 			pz -= (pms * GetFrameTime()) * cos(pxa);
+			py += (pms * GetFrameTime()) * sin(pya);
+		}
+		if(wheel > 0)
+		{
+			px += (pms * GetFrameTime()) * sin(pxa) * wheelMultiplier;
+			pz += (pms * GetFrameTime()) * cos(pxa) * wheelMultiplier;
+			py -= (pms * GetFrameTime()) * sin(pya) * wheelMultiplier;
+		}
+		if(wheel < 0)
+		{
+			px -= (pms * GetFrameTime()) * sin(pxa) * wheelMultiplier; 
+			pz -= (pms * GetFrameTime()) * cos(pxa) * wheelMultiplier;
+			py += (pms * GetFrameTime()) * sin(pya) * wheelMultiplier;
+		}
+		if(IsKeyDown(KEY_A))
+		{
+			px -= (pms * GetFrameTime()) * cos(pxa);
+			pz += (pms * GetFrameTime()) * sin(pxa);
+		}
+		if(IsKeyDown(KEY_D))
+		{
+			px += (pms * GetFrameTime()) * cos(pxa);
+			pz -= (pms * GetFrameTime()) * sin(pxa);
 		}
 		if(IsKeyDown(KEY_E))
 		{
