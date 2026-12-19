@@ -35,17 +35,17 @@ struct palleteColor
 	Color color;
 	std::string name;
 };
-int getColorInPallete(std::string color ,Color putColor, std::vector<palleteColor> pallete)
+
+int getColorIndexInPallete(std::string color ,Color putColor, std::vector<palleteColor> pallete)
 {
 	for(int i = 0; i < pallete.size(); i++)
 	{
 		if(color == pallete[i].name)
-		{
 			return i;
-		}
 	}
 	return -1;
 }
+
 void model::readFile(std::ifstream& file)
 {
 	std::string line;
@@ -68,7 +68,6 @@ void model::readFile(std::ifstream& file)
 			while(std::getline(palleteFile, line))
 			{
 				std::stringstream ss(line);
-				std::cout << line;
 				std::string name;
 				int r, g, b, a;
 				ss >> name >> r >> g >> b >> a;
@@ -101,9 +100,9 @@ void model::readFile(std::ifstream& file)
 			ss >> c;
 			Color color;
 			int r, g, b, a;
-			if(getColorInPallete(c, color, pallete) != -1)
+			if(getColorIndexInPallete(c, color, pallete) != -1)
 			{
-				color = pallete[getColorInPallete(c, color, pallete)].color;
+				color = pallete[getColorIndexInPallete(c, color, pallete)].color;
 			}
 			else
 			{
