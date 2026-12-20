@@ -5,6 +5,7 @@
 #include <fstream>
 #include <sstream>
 #include <iostream>
+#include <algorithm>
 struct point
 {
 	public:
@@ -235,19 +236,20 @@ int main()
 		if(pxa > (3.14 * 2)) pxa -= (3.14 * 2);
 		if(pxa < -(3.14 * 2)) pxa += (3.14 * 2);
 		
-		std::vector<triangle> copyTriangles = room.triangles;
+		model copyModel;
+		copyModel.triangles = room.triangles;
 		//DoCalculations
 		for(int i = 0; i < room.triangles.size(); ++i)
 		{
 			for(int j = 0; j < 3; j++)
 			{
-				copyTriangles[i].points[j].x -= px;
-				copyTriangles[i].points[j].y -= py;
-				copyTriangles[i].points[j].z -= pz;
-				rotateY(copyTriangles[i].points[j], pxa);
-				rotateX(copyTriangles[i].points[j], -pya);
-				copyTriangles[i].points[j].sx = (ScreenWidth / 2) + (copyTriangles[i].points[j].x / copyTriangles[i].points[j].z) *  ScreenWidth/2;
-				copyTriangles[i].points[j].sy = (ScreenHeight / 2) - (copyTriangles[i].points[j].y / copyTriangles[i].points[j].z) * ScreenHeight/2;
+				copyModel.triangles[i].points[j].x -= px;
+				copyModel.triangles[i].points[j].y -= py;
+				copyModel.triangles[i].points[j].z -= pz;
+				rotateY(copyModel.triangles[i].points[j], pxa);
+				rotateX(copyModel.triangles[i].points[j], pya);
+				copyModel.triangles[i].points[j].sx = (ScreenWidth / 2) + (copyModel.triangles[i].points[j].x / copyModel.triangles[i].points[j].z) *  ScreenWidth/2;
+				copyModel.triangles[i].points[j].sy = (ScreenHeight / 2) - (copyModel.triangles[i].points[j].y / copyModel.triangles[i].points[j].z) * ScreenHeight/2;
 			}
 		}
 		//DrawStuff
@@ -258,15 +260,15 @@ int main()
 				bool isVisible = true;
 				for(int j = 0; j < 3; j++)
 				{
-					if(copyTriangles[i].points[j].z <= NearPlane)
+					if(copyModel.triangles[i].points[j].z <= NearPlane)
 						isVisible = false;
 				}
 				if(isVisible == false)
 					continue;
-				Vector2 pOne = {copyTriangles[i].points[0].sx, copyTriangles[i].points[0].sy};
-				Vector2 pTwo = {copyTriangles[i].points[1].sx, copyTriangles[i].points[1].sy};
-				Vector2 pThree = {copyTriangles[i].points[2].sx, copyTriangles[i].points[2].sy};
-				DrawTriangle(pOne, pTwo, pThree, room.triangles[i].color);
+				Vector2 pOne = {copyModel.triangles[i].points[0].sx, copyModel.triangles[i].points[0].sy};
+				Vector2 pTwo = {copyModel.triangles[i].points[1].sx, copyModel.triangles[i].points[1].sy};
+				Vector2 pThree = {copyModel.triangles[i].points[2].sx, copyModel.triangles[i].points[2].sy};
+				DrawTriangle(pOne, pTwo, pThree, copyModel.triangles[i].color);
 
 		}
 		DrawText(std::to_string(pya).c_str(),10,30,20,GREEN);
@@ -274,6 +276,4 @@ int main()
 		DrawFPS(10,10);
 		EndDrawing();
 	}
-	CloseWindow();
-	return 0;
 }

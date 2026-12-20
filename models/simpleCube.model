@@ -1,15 +1,14 @@
 #Pallate
 p ../models/pallete.pallete
 # Vertices: x y z u v
-v -1 -1 -1 0 0
-v  1 -1 -1 1 0
-v  1  1 -1 1 1
-v -1  1 -1 0 1
 v -1 -1  1 0 0
 v  1 -1  1 1 0
 v  1  1  1 1 1
 v -1  1  1 0 1
-
+v -1 -1 -1 0 0
+v  1 -1 -1 1 0
+v  1  1 -1 1 1
+v -1  1 -1 0 1
 # Textures
 t none
 
@@ -17,7 +16,7 @@ t none
 c GREEN
 c RED
 c BLUE
-c BLACK
+c 122 141 131 255
 c YELLOW
 c WHITE
 
