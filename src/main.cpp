@@ -6,6 +6,8 @@
 #include <sstream>
 #include <iostream>
 #include <algorithm>
+#include <limits>
+
 struct point
 {
 	public:
@@ -161,11 +163,50 @@ void rotateY(point& p, float angle)
 	p.x = x;
 	p.z = z;
 }
+
+void rasterizeTriangle(point a, point b, point c, Color color, std::vector<float>& depthBuffer, int width, int height)
+{
+	//gets the triangle area
+	float area = (b.sx - a.sx) * (c.sy - a.sy) - (b.sy - a.sy) * (c.sx - a.sx);
+	//gets the leftmost edge
+	int minX = std::max(0, (int)std::floor(std::min({a.sx, b.sx, c.sx})));
+	//gets the rightmost edge
+	int maxX = std::min(width - 1, (int)std::ceil(std::max({a.sx, b.sx, c.sx})));
+	//gets the the topmost edge
+	int minY = std::max(0, (int)std::floor(std::min({a.sy, b.sy, c.sy})));
+	//gets teh bottommost edge
+	int maxY = std::min(height - 1, (int)std::ceil(std::max({a.sy, b.sy, c.sy})));
+	for(int i = minY; i < maxY; i++)
+	{
+		for(int j = minX;j < maxX; j++)
+		{
+			float px = j + 0.5f;
+			float py = i + 0.5f;
+			//the points of the triangle in screen
+			float w0 = ((b.sx - px) * (c.sy - py) - (b.sy - py) * (c.sx - px)) / area;
+			float w1 = ((c.sx - px) * (a.sy - py) - (c.sy - py) * (a.sx - px)) / area;
+			float w2 = 1.0f - w0 - w1;
+			//if the pixel is not inside those points just skip them
+			if(w0 < 0 || w1 < 0 || w2 < 0)
+				continue;
+
+			//calculate depth motherfucker
+			float invZ = (w0 / a.z) + (w1 / b.z) + (w2 / c.z);
+			int index = i * width + j;
+			if(invZ  > depthBuffer[index])
+			{
+				depthBuffer[index] = invZ;
+				DrawPixel(j, i, color);
+			}
+
+		}
+	}
+}
 int main()
 {
 
 	const int ScreenHeight = 480;
-	const int ScreenWidth = 480;
+	const int ScreenWidth = 640;
 
 	model room;
 	std::ifstream file("../models/simpleCube.model");
@@ -176,6 +217,7 @@ int main()
 	SetTargetFPS(60);
 	float px = 0, py = 0, pz = -4, pxa = 0, pya = 0, pms = 3.0f, prs = 1.5f; 
 	const float NearPlane = 0.1f;
+	std::vector<float> depthBuffer(ScreenHeight * ScreenWidth, 0.0f);
 	while(!WindowShouldClose())
 	{
 		int maxPitch = 1.4f;
@@ -247,14 +289,19 @@ int main()
 				copyModel.triangles[i].points[j].y -= py;
 				copyModel.triangles[i].points[j].z -= pz;
 				rotateY(copyModel.triangles[i].points[j], pxa);
-				rotateX(copyModel.triangles[i].points[j], pya);
+				rotateX(copyModel.triangles[i].points[j], -pya);
 				copyModel.triangles[i].points[j].sx = (ScreenWidth / 2) + (copyModel.triangles[i].points[j].x / copyModel.triangles[i].points[j].z) *  ScreenWidth/2;
-				copyModel.triangles[i].points[j].sy = (ScreenHeight / 2) - (copyModel.triangles[i].points[j].y / copyModel.triangles[i].points[j].z) * ScreenHeight/2;
+				copyModel.triangles[i].points[j].sy = (ScreenHeight / 2) - (copyModel.triangles[i].points[j].y / copyModel.triangles[i].points[j].z) * ScreenWidth/2;
 			}
 		}
 		//DrawStuff
 		BeginDrawing();
 		ClearBackground(BLACK);
+		std::fill(
+    depthBuffer.begin(),
+    depthBuffer.end(),
+    0.0f
+);
 		for(int i = 0; i < room.triangles.size(); i++)
 		{
 				bool isVisible = true;
@@ -265,14 +312,25 @@ int main()
 				}
 				if(isVisible == false)
 					continue;
-				Vector2 pOne = {copyModel.triangles[i].points[0].sx, copyModel.triangles[i].points[0].sy};
-				Vector2 pTwo = {copyModel.triangles[i].points[1].sx, copyModel.triangles[i].points[1].sy};
-				Vector2 pThree = {copyModel.triangles[i].points[2].sx, copyModel.triangles[i].points[2].sy};
-				DrawTriangle(pOne, pTwo, pThree, copyModel.triangles[i].color);
+				//Vector2 pOne = {copyModel.triangles[i].points[0].sx, copyModel.triangles[i].points[0].sy};
+				//Vector2 pTwo = {copyModel.triangles[i].points[1].sx, copyModel.triangles[i].points[1].sy};
+				//Vector2 pThree = {copyModel.triangles[i].points[2].sx, copyModel.triangles[i].points[2].sy};
+				//DrawTriangle(pOne, pTwo, pThree, copyModel.triangles[i].color);
+				rasterizeTriangle(
+						copyModel.triangles[i].points[0],
+					      	copyModel.triangles[i].points[1], 
+						copyModel.triangles[i].points[2],
+					       	copyModel.triangles[i].color,
+					       	depthBuffer,
+					       	ScreenWidth, 
+						ScreenHeight);
 
 		}
 		DrawText(std::to_string(pya).c_str(),10,30,20,GREEN);
 		DrawText(std::to_string(pxa).c_str(),10,50,20,GREEN);
+		DrawText(std::to_string(px).c_str(),10,70,20,GREEN);
+		DrawText(std::to_string(py).c_str(),10,90,20,GREEN);
+		DrawText(std::to_string(pz).c_str(),10,110,20,GREEN);
 		DrawFPS(10,10);
 		EndDrawing();
 	}
