@@ -163,8 +163,14 @@ void rotateY(point& p, float angle)
 	p.x = x;
 	p.z = z;
 }
+void putPixel(const int x, const int y, const Color& color, std::vector<Color>& frameBuffer)
+{
+	if(x < 0 || x >= GetScreenWidth() || y < 0 || y >= GetScreenHeight())
+		return;
+	frameBuffer[y * GetScreenWidth() + x] = color;
+}
 
-void rasterizeTriangle(point a, point b, point c, Color color, std::vector<float>& depthBuffer, int width, int height)
+void rasterizeTriangle(point a, point b, point c, Color color, std::vector<float>& depthBuffer, int width, int height, std::vector<Color>& frameBuffer)
 {
 	//gets the triangle area
 	float area = (b.sx - a.sx) * (c.sy - a.sy) - (b.sy - a.sy) * (c.sx - a.sx);
@@ -196,7 +202,7 @@ void rasterizeTriangle(point a, point b, point c, Color color, std::vector<float
 			if(invZ  > depthBuffer[index])
 			{
 				depthBuffer[index] = invZ;
-				DrawPixel(j, i, color);
+				putPixel(j, i, color, frameBuffer);
 			}
 
 		}
@@ -209,7 +215,7 @@ int main()
 	const int ScreenWidth = 640;
 
 	model room;
-	std::ifstream file("../models/simpleCube.model");
+	std::ifstream file("../models/Brown_Betty_Teapot_Two_Colors.model");
 	room.readFile(file);
 	file.close();
 
@@ -218,6 +224,10 @@ int main()
 	float px = 0, py = 0, pz = -4, pxa = 0, pya = 0, pms = 3.0f, prs = 1.5f; 
 	const float NearPlane = 0.1f;
 	std::vector<float> depthBuffer(ScreenHeight * ScreenWidth, 0.0f);
+	std::vector<Color> frameBuffer(ScreenHeight * ScreenWidth);
+	Image frameImage = GenImageColor(ScreenWidth, ScreenHeight, BLACK);
+	Texture2D frameTexture = LoadTextureFromImage(frameImage);
+	UnloadImage(frameImage);
 	while(!WindowShouldClose())
 	{
 		int maxPitch = 1.4f;
@@ -297,35 +307,42 @@ int main()
 		//DrawStuff
 		BeginDrawing();
 		ClearBackground(BLACK);
-		std::fill(
-    depthBuffer.begin(),
-    depthBuffer.end(),
-    0.0f
-);
+		std::fill
+		(
+			depthBuffer.begin(),
+			depthBuffer.end(),
+			0.0f
+		);
+		std::fill
+		(
+			frameBuffer.begin(),
+			frameBuffer.end(),
+			BLACK
+		);
+
 		for(int i = 0; i < room.triangles.size(); i++)
 		{
-				bool isVisible = true;
-				for(int j = 0; j < 3; j++)
-				{
-					if(copyModel.triangles[i].points[j].z <= NearPlane)
-						isVisible = false;
-				}
-				if(isVisible == false)
-					continue;
-				//Vector2 pOne = {copyModel.triangles[i].points[0].sx, copyModel.triangles[i].points[0].sy};
-				//Vector2 pTwo = {copyModel.triangles[i].points[1].sx, copyModel.triangles[i].points[1].sy};
-				//Vector2 pThree = {copyModel.triangles[i].points[2].sx, copyModel.triangles[i].points[2].sy};
-				//DrawTriangle(pOne, pTwo, pThree, copyModel.triangles[i].color);
-				rasterizeTriangle(
-						copyModel.triangles[i].points[0],
-					      	copyModel.triangles[i].points[1], 
-						copyModel.triangles[i].points[2],
-					       	copyModel.triangles[i].color,
-					       	depthBuffer,
-					       	ScreenWidth, 
-						ScreenHeight);
-
+			bool isVisible = true;
+			for(int j = 0; j < 3; j++)
+			{
+				if(copyModel.triangles[i].points[j].z <= NearPlane)
+					isVisible = false;
+			}
+			if(isVisible == false)
+				continue;
+			rasterizeTriangle
+				(
+					copyModel.triangles[i].points[0],
+				      	copyModel.triangles[i].points[1], 
+					copyModel.triangles[i].points[2],
+				       	copyModel.triangles[i].color,
+				       	depthBuffer,
+				       	ScreenWidth, 
+					ScreenHeight, frameBuffer
+				);
 		}
+		UpdateTexture(frameTexture, frameBuffer.data());
+		DrawTexture(frameTexture, 0, 0, WHITE);
 		DrawText(std::to_string(pya).c_str(),10,30,20,GREEN);
 		DrawText(std::to_string(pxa).c_str(),10,50,20,GREEN);
 		DrawText(std::to_string(px).c_str(),10,70,20,GREEN);
