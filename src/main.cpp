@@ -77,12 +77,25 @@ void model::readFile(std::ifstream& file)
 				if(getColorIndexInPallete(name, pallete) != -1)
 				{
 					ss >> r >> g >> b >> a;
-					pallete[getColorIndexInPallete(name, pallete)].color = {r, g, b, a};
+					pallete[getColorIndexInPallete(name, pallete)].color = 
+					{
+						(unsigned char)r,
+					       	(unsigned char)g,
+					       	(unsigned char)b,
+					       	(unsigned char)a
+					};
 				}
 				else
 				{
 					ss >> r >> g >> b >> a;
-					palleteColor currentColor = {r, g, b, a, name};
+					palleteColor currentColor =
+				       	{
+						(unsigned char)r,
+					       	(unsigned char)r,
+					       	(unsigned char)b,
+					       	(unsigned char)a,
+					       	name
+					};
 					pallete.push_back(currentColor);
 				}
 			}
@@ -120,7 +133,13 @@ void model::readFile(std::ifstream& file)
 			{
 				r = std::stoi(c);
 				ss >> g >> b >> a;
-				color = {r, g, b, a};
+				color = 
+				{
+					(unsigned char)r,
+				       	(unsigned char)g,
+				       	(unsigned char)b,
+				       	(unsigned char)a
+				};
 			}
 			colors.push_back(color);
 
@@ -212,10 +231,10 @@ int main()
 {
 
 	const int ScreenHeight = 480;
-	const int ScreenWidth = 640;
+	const int ScreenWidth = 480;
 
 	model room;
-	std::ifstream file("../models/Brown_Betty_Teapot_Two_Colors.model");
+	std::ifstream file("../models/simpleCube.model");
 	room.readFile(file);
 	file.close();
 
@@ -231,7 +250,7 @@ int main()
 	while(!WindowShouldClose())
 	{
 		int maxPitch = 1.4f;
-		//GetInpu
+		//GetInput
 		float wheel = GetMouseWheelMove();
 		int wheelMultiplier = 3;
 		if(IsKeyDown(KEY_LEFT))
