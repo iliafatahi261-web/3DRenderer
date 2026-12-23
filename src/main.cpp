@@ -240,6 +240,7 @@ int main()
 
 	InitWindow(ScreenWidth, ScreenHeight, "Basic 3DRenderer");
 	SetTargetFPS(60);
+	DisableCursor();
 	float px = 0, py = 0, pz = -4, pxa = 0, pya = 0, pms = 3.0f, prs = 1.5f; 
 	const float NearPlane = 0.1f;
 	std::vector<float> depthBuffer(ScreenHeight * ScreenWidth, 0.0f);
@@ -250,24 +251,36 @@ int main()
 	while(!WindowShouldClose())
 	{
 		int maxPitch = 1.4f;
+		Vector2 mouseDelta = GetMouseDelta();
+		pxa += mouseDelta.x * 0.0095f;
+		pya += mouseDelta.y * 0.0095f;
+
 		//GetInput
 		float wheel = GetMouseWheelMove();
 		int wheelMultiplier = 3;
-		if(IsKeyDown(KEY_LEFT))
-			pxa -= prs * GetFrameTime();
 		if(IsKeyDown(KEY_RIGHT))
 			pxa += prs * GetFrameTime();
+		if(IsKeyDown(KEY_LEFT))
+			pxa -= prs * GetFrameTime();
+		if(IsKeyDown(KEY_UP) && pya < maxPitch)
+			pya += prs * GetFrameTime();
+		if(IsKeyDown(KEY_DOWN))
+			pya -= prs * GetFrameTime();
+		if(pxa > PI*2 || pxa < PI*-2)
+			pxa = 0;
+		if(pya > maxPitch)
+			pya = maxPitch;
+		if(pya < -maxPitch)
+			pya = -maxPitch;
 		if(IsKeyDown(KEY_W))
 		{
 			px += (pms * GetFrameTime()) * sin(pxa);
 			pz += (pms * GetFrameTime()) * cos(pxa);
-			py -= (pms * GetFrameTime()) * sin(pya);
 		}
 		if(IsKeyDown(KEY_S))
 		{
 			px -= (pms * GetFrameTime()) * sin(pxa); 
 			pz -= (pms * GetFrameTime()) * cos(pxa);
-			py += (pms * GetFrameTime()) * sin(pya);
 		}
 		if(wheel > 0)
 		{
@@ -300,13 +313,6 @@ int main()
 		{
 			py -= pms * GetFrameTime();
 		}
-		if(IsKeyDown(KEY_UP) && pya < maxPitch)
-			pya += prs * GetFrameTime();
-		if(IsKeyDown(KEY_DOWN) && pya > -maxPitch)
-			pya -= prs * GetFrameTime();
-		if(pxa > (3.14 * 2)) pxa -= (3.14 * 2);
-		if(pxa < -(3.14 * 2)) pxa += (3.14 * 2);
-		
 		model copyModel;
 		copyModel.triangles = room.triangles;
 		//DoCalculations
@@ -367,6 +373,8 @@ int main()
 		DrawText(std::to_string(px).c_str(),10,70,20,GREEN);
 		DrawText(std::to_string(py).c_str(),10,90,20,GREEN);
 		DrawText(std::to_string(pz).c_str(),10,110,20,GREEN);
+		DrawText(std::to_string(mouseDelta.x).c_str(),10,ScreenHeight - 50,20,GREEN);
+		DrawText(std::to_string(mouseDelta.y).c_str(),10,ScreenHeight - 30,20,GREEN);
 		DrawFPS(10,10);
 		EndDrawing();
 	}
