@@ -29,7 +29,6 @@ class model
 {
 	public:
 	std::vector<triangle> triangles;
-	//model(std::vector<triangle> triangles) : triangles(triangles) {;}
 	void readFile(std::ifstream& file);
 };
 
@@ -91,7 +90,7 @@ void model::readFile(std::ifstream& file)
 					palleteColor currentColor =
 				       	{
 						(unsigned char)r,
-					       	(unsigned char)r,
+					       	(unsigned char)g,
 					       	(unsigned char)b,
 					       	(unsigned char)a,
 					       	name
@@ -234,7 +233,7 @@ int main()
 	const int ScreenWidth = 480;
 
 	model room;
-	std::ifstream file("../models/simpleCube.model");
+	std::ifstream file("../models/Brown_Betty_Teapot_Two_Colors.model");
 	room.readFile(file);
 	file.close();
 
