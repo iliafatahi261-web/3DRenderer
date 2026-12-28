@@ -18,11 +18,11 @@ struct point
 class triangle
 {
 	public:
-	point points[3];
-	Color color;
+	int points[3];
+	int colorIndex;
 	int textureIndex;
-	triangle(const point a, const point b, const point c, const int textureIndex, const Color color)
-	: points{a, b, c}, color(color) ,textureIndex(textureIndex){}
+	triangle(const int a, const int b, const int c, const int textureIndex, const int colorIndex)
+	: points{a, b, c}, colorIndex(colorIndex) ,textureIndex(textureIndex){}
 };
 
 class model
@@ -30,6 +30,8 @@ class model
 	public:
 	std::vector<triangle> triangles;
 	std::vector<Texture2D> textures;
+	std::vector<point> points;
+	std::vector<Color> colors;
 	void readFile(std::ifstream& file);
 };
 
@@ -52,8 +54,6 @@ int getColorIndexInPallete(std::string color , std::vector<palleteColor> pallete
 void model::readFile(std::ifstream& file)
 {
 	std::string line;
-	std::vector<point> points;
-	std::vector<Color> colors;
 	std::vector<palleteColor> pallete;
 
 	while(std::getline(file, line))
@@ -152,12 +152,8 @@ void model::readFile(std::ifstream& file)
 
 			ss >> tIndex >> cIndex >> a >> b >> c;
 
-			point p1 = points[a];
-			point p2 = points[b];
-			point p3 = points[c];
-			
 			Color color;
-			triangles.push_back({p1, p2, p3, tIndex, colors[cIndex]});
+			triangles.push_back({a, b, c, tIndex, cIndex});
 		}
 	}
 }
@@ -233,9 +229,10 @@ int main()
 	const int ScreenWidth = 480;
 
 	model room;
-	std::ifstream file("../models/Brown_Betty_Teapot_Two_Colors.model");
+	std::ifstream file("../models/sphere_64000_faces.model");
 	room.readFile(file);
 	file.close();
+	std::vector<point> transformedPoints(room.points.size());
 
 	InitWindow(ScreenWidth, ScreenHeight, "Basic 3DRenderer");
 	SetTargetFPS(60);
@@ -312,21 +309,19 @@ int main()
 		{
 			py -= pms * GetFrameTime();
 		}
-		model copyModel;
-		copyModel.triangles = room.triangles;
 		//DoCalculations
-		for(int i = 0; i < room.triangles.size(); ++i)
+		for(int i = 0; i < room.points.size(); ++i)
 		{
-			for(int j = 0; j < 3; j++)
-			{
-				copyModel.triangles[i].points[j].x -= px;
-				copyModel.triangles[i].points[j].y -= py;
-				copyModel.triangles[i].points[j].z -= pz;
-				rotateY(copyModel.triangles[i].points[j], pxa);
-				rotateX(copyModel.triangles[i].points[j], -pya);
-				copyModel.triangles[i].points[j].sx = (ScreenWidth / 2) + (copyModel.triangles[i].points[j].x / copyModel.triangles[i].points[j].z) *  ScreenWidth/2;
-				copyModel.triangles[i].points[j].sy = (ScreenHeight / 2) - (copyModel.triangles[i].points[j].y / copyModel.triangles[i].points[j].z) * ScreenWidth/2;
-			}
+				transformedPoints[i] = room.points[i];
+				point& p = transformedPoints[i];
+				p.x -= px;
+				p.y -= py;
+				p.z -= pz;
+
+				rotateY(p, pxa);
+				rotateX(p, -pya);
+				transformedPoints[i].sx = (ScreenWidth / 2) + (p.x / p.z) *  ScreenWidth/2;
+				transformedPoints[i].sy = (ScreenHeight / 2) - (p.y / p.z) * ScreenWidth/2;
 		}
 		//DrawStuff
 		BeginDrawing();
@@ -346,27 +341,30 @@ int main()
 
 		for(int i = 0; i < room.triangles.size(); i++)
 		{
-			bool isVisible = true;
-			for(int j = 0; j < 3; j++)
-			{
-				if(copyModel.triangles[i].points[j].z <= NearPlane)
-					isVisible = false;
-			}
-			if(isVisible == false)
+			triangle& t = room.triangles[i];
+
+			point& a = transformedPoints[t.points[0]]; 
+			point& b = transformedPoints[t.points[1]];
+			point& c = transformedPoints[t.points[2]];
+
+			if(a.z <= NearPlane || b.z <= NearPlane || c.z <= NearPlane)
 				continue;
+	
 			rasterizeTriangle
 				(
-					copyModel.triangles[i].points[0],
-				      	copyModel.triangles[i].points[1], 
-					copyModel.triangles[i].points[2],
-				       	copyModel.triangles[i].color,
+					a,
+				      	b,
+					c,
+				       	room.colors[t.colorIndex],
 				       	depthBuffer,
 				       	ScreenWidth, 
 					ScreenHeight, frameBuffer
 				);
 		}
+
 		UpdateTexture(frameTexture, frameBuffer.data());
 		DrawTexture(frameTexture, 0, 0, WHITE);
+		
 		DrawText(std::to_string(pya).c_str(),10,30,20,GREEN);
 		DrawText(std::to_string(pxa).c_str(),10,50,20,GREEN);
 		DrawText(std::to_string(px).c_str(),10,70,20,GREEN);
