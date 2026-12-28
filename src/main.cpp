@@ -18,17 +18,18 @@ struct point
 class triangle
 {
 	public:
-	std::vector<point> points;
+	point points[3];
 	Color color;
-	Texture2D texture;
-	triangle(const point a, const point b, const point c, const Texture2D texture, const Color color)
-	: points{a, b, c}, color(color) ,texture(texture){}
+	int textureIndex;
+	triangle(const point a, const point b, const point c, const int textureIndex, const Color color)
+	: points{a, b, c}, color(color) ,textureIndex(textureIndex){}
 };
 
 class model
 {
 	public:
 	std::vector<triangle> triangles;
+	std::vector<Texture2D> textures;
 	void readFile(std::ifstream& file);
 };
 
@@ -52,7 +53,6 @@ void model::readFile(std::ifstream& file)
 {
 	std::string line;
 	std::vector<point> points;
-	std::vector<Texture2D> textures;
 	std::vector<Color> colors;
 	std::vector<palleteColor> pallete;
 
@@ -157,7 +157,7 @@ void model::readFile(std::ifstream& file)
 			point p3 = points[c];
 			
 			Color color;
-			triangles.push_back({p1, p2, p3, textures[tIndex], colors[cIndex]});
+			triangles.push_back({p1, p2, p3, tIndex, colors[cIndex]});
 		}
 	}
 }
