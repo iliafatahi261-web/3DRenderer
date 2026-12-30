@@ -229,6 +229,11 @@ void rasterizeTriangle(const point& a, const point& b, const point& c, const Col
 		}
 	}
 }
+enum Mode
+{
+	EDIT,
+	VIEW
+};
 int main()
 {
 	model room;
@@ -249,7 +254,8 @@ int main()
 	Image frameImage = GenImageColor(ScreenWidth, ScreenHeight, BLACK);
 	Texture2D frameTexture = LoadTextureFromImage(frameImage);
 	UnloadImage(frameImage);
-//	DisableCursor();
+
+	Mode mode = VIEW;
 	float px = 0, py = 0, pz = -4, pxa = 0, pya = 0, pms = 3.0f, prs = 1.5f; 
 	const float NearPlane = 0.1f;
 	while(!WindowShouldClose())
@@ -273,6 +279,19 @@ int main()
 			frameTexture = LoadTextureFromImage(frameImage);
 			UnloadImage(frameImage);
 			std::cout << "Successfully resized window to " << ScreenWidth << " by " << ScreenHeight << std::endl;
+		}
+		if(IsKeyPressed(KEY_TAB))
+		{
+			if(mode == EDIT)
+			{
+				mode = VIEW;
+				DisableCursor();
+			}
+			else if(mode == VIEW)
+			{
+				mode = EDIT;
+				EnableCursor();
+			}
 		}
 		int maxPitch = 1.4f;
 		Vector2 mouseDelta = GetMouseDelta();
@@ -402,6 +421,7 @@ int main()
 		DrawText(std::to_string(pz).c_str(),10,110,20,GREEN);
 		DrawText(std::to_string(mouseDelta.x).c_str(),10,ScreenHeight - 50,20,GREEN);
 		DrawText(std::to_string(mouseDelta.y).c_str(),10,ScreenHeight - 30,20,GREEN);
+		DrawText(std::to_string(mode).c_str(),10,ScreenHeight - 10,20,GREEN);
 		DrawFPS(10,10);
 		EndDrawing();
 	}
