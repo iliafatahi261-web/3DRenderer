@@ -184,10 +184,18 @@ void putPixel(const int x, const int y, const Color& color, std::vector<Color>& 
 	frameBuffer[y * width + x] = color;
 }
 
-void rasterizeTriangle(point a, point b, point c, Color color, std::vector<float>& depthBuffer, int width, int height, std::vector<Color>& frameBuffer)
+void rasterizeTriangle(const point& a, const point& b, const point& c, const Color& color, std::vector<float>& depthBuffer, int width, int height, std::vector<Color>& frameBuffer)
 {
 	//gets the triangle area
 	float area = (b.sx - a.sx) * (c.sy - a.sy) - (b.sy - a.sy) * (c.sx - a.sx);
+	if(std::abs(area) < 0.000001f)
+		return;
+
+	float invArea = 1.0f / area;
+
+	float invZa = 1.0f / a.z;
+	float invZb = 1.0f / b.z;
+	float invZc = 1.0f / c.z;
 	//gets the leftmost edge
 	int minX = std::max(0, (int)std::floor(std::min({a.sx, b.sx, c.sx})));
 	//gets the rightmost edge
@@ -203,15 +211,15 @@ void rasterizeTriangle(point a, point b, point c, Color color, std::vector<float
 			float px = j + 0.5f;
 			float py = i + 0.5f;
 			//the points of the triangle in screen
-			float w0 = ((b.sx - px) * (c.sy - py) - (b.sy - py) * (c.sx - px)) / area;
-			float w1 = ((c.sx - px) * (a.sy - py) - (c.sy - py) * (a.sx - px)) / area;
+			float w0 = ((b.sx - px) * (c.sy - py) - (b.sy - py) * (c.sx - px)) * invArea;
+			float w1 = ((c.sx - px) * (a.sy - py) - (c.sy - py) * (a.sx - px)) * invArea;
 			float w2 = 1.0f - w0 - w1;
 			//if the pixel is not inside those points just skip them
 			if(w0 < 0 || w1 < 0 || w2 < 0)
 				continue;
 
 			//calculate depth
-			float invZ = (w0 / a.z) + (w1 / b.z) + (w2 / c.z);
+			float invZ = (w0 * a.z) + (w1 * b.z) + (w2 * c.z);
 			int index = i * width + j;
 			if(invZ  > depthBuffer[index])
 			{
@@ -251,6 +259,8 @@ int main()
 
 		if(newWidth != ScreenWidth || newHeight != ScreenHeight)
 		{
+			if(newWidth <= 0 || newHeight <= 0)
+				continue;
 			ScreenWidth = newWidth;
 			ScreenHeight = newHeight;
 
