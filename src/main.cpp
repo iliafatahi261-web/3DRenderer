@@ -219,8 +219,8 @@ void rasterizeTriangle(const point& a, const point& b, const point& c, const Col
 				continue;
 
 			//calculate depth
-			float invZ = (w0 * a.z) + (w1 * b.z) + (w2 * c.z);
 			int index = i * width + j;
+			float invZ = (w0 * invZa) + (w1 * invZb) + (w2 * invZc);
 			if(invZ  > depthBuffer[index])
 			{
 				depthBuffer[index] = invZ;
@@ -232,7 +232,7 @@ void rasterizeTriangle(const point& a, const point& b, const point& c, const Col
 int main()
 {
 	model room;
-	std::ifstream file("../models/Brown_Betty_Teapot_Two_Colors.model");
+	std::ifstream file("../models/sphere_64000_faces.model");
 	room.readFile(file);
 	file.close();
 	std::vector<point> transformedPoints(room.points.size());
@@ -287,9 +287,9 @@ int main()
 		if(IsKeyDown(KEY_LEFT))
 			pxa -= prs * GetFrameTime();
 		if(IsKeyDown(KEY_UP) && pya < maxPitch)
-			pya += prs * GetFrameTime();
-		if(IsKeyDown(KEY_DOWN))
 			pya -= prs * GetFrameTime();
+		if(IsKeyDown(KEY_DOWN))
+			pya += prs * GetFrameTime();
 		if(pxa > PI*2 || pxa < PI*-2)
 			pxa = 0;
 		if(pya > maxPitch)
@@ -374,10 +374,12 @@ int main()
 			point& a = transformedPoints[t.points[0]]; 
 			point& b = transformedPoints[t.points[1]];
 			point& c = transformedPoints[t.points[2]];
-
+			
 			if(a.z <= NearPlane || b.z <= NearPlane || c.z <= NearPlane)
 				continue;
-	
+			float area = (b.sx - a.sx) * (c.sy - a.sy) - (b.sy - a.sy) * (c.sx - a.sx);
+			if(area < 0)
+				continue;
 			rasterizeTriangle
 				(
 					a,
