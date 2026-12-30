@@ -177,11 +177,11 @@ void rotateY(point& p, float angle)
 	p.x = x;
 	p.z = z;
 }
-void putPixel(const int x, const int y, const Color& color, std::vector<Color>& frameBuffer)
+void putPixel(const int x, const int y, const Color& color, std::vector<Color>& frameBuffer, const int width, const int height)
 {
-	if(x < 0 || x >= GetScreenWidth() || y < 0 || y >= GetScreenHeight())
+	if(x < 0 || x >= width || y < 0 || y >= height)
 		return;
-	frameBuffer[y * GetScreenWidth() + x] = color;
+	frameBuffer[y * width + x] = color;
 }
 
 void rasterizeTriangle(point a, point b, point c, Color color, std::vector<float>& depthBuffer, int width, int height, std::vector<Color>& frameBuffer)
@@ -194,7 +194,7 @@ void rasterizeTriangle(point a, point b, point c, Color color, std::vector<float
 	int maxX = std::min(width - 1, (int)std::ceil(std::max({a.sx, b.sx, c.sx})));
 	//gets the the topmost edge
 	int minY = std::max(0, (int)std::floor(std::min({a.sy, b.sy, c.sy})));
-	//gets teh bottommost edge
+	//gets the bottommost edge
 	int maxY = std::min(height - 1, (int)std::ceil(std::max({a.sy, b.sy, c.sy})));
 	for(int i = minY; i < maxY; i++)
 	{
@@ -210,42 +210,60 @@ void rasterizeTriangle(point a, point b, point c, Color color, std::vector<float
 			if(w0 < 0 || w1 < 0 || w2 < 0)
 				continue;
 
-			//calculate depth motherfucker
+			//calculate depth
 			float invZ = (w0 / a.z) + (w1 / b.z) + (w2 / c.z);
 			int index = i * width + j;
 			if(invZ  > depthBuffer[index])
 			{
 				depthBuffer[index] = invZ;
-				putPixel(j, i, color, frameBuffer);
+				putPixel(j, i, color, frameBuffer,width, height);
 			}
-
 		}
 	}
 }
 int main()
 {
-
-	const int ScreenHeight = 480;
-	const int ScreenWidth = 480;
-
 	model room;
-	std::ifstream file("../models/sphere_64000_faces.model");
+	std::ifstream file("../models/Brown_Betty_Teapot_Two_Colors.model");
 	room.readFile(file);
 	file.close();
 	std::vector<point> transformedPoints(room.points.size());
-
-	InitWindow(ScreenWidth, ScreenHeight, "Basic 3DRenderer");
+	
+	SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+	InitWindow(480, 480, "Basic 3DRenderer");
 	SetTargetFPS(60);
-	DisableCursor();
-	float px = 0, py = 0, pz = -4, pxa = 0, pya = 0, pms = 3.0f, prs = 1.5f; 
-	const float NearPlane = 0.1f;
+
+	int ScreenHeight = GetScreenHeight();
+	int ScreenWidth = GetScreenWidth();
+
 	std::vector<float> depthBuffer(ScreenHeight * ScreenWidth, 0.0f);
 	std::vector<Color> frameBuffer(ScreenHeight * ScreenWidth);
 	Image frameImage = GenImageColor(ScreenWidth, ScreenHeight, BLACK);
 	Texture2D frameTexture = LoadTextureFromImage(frameImage);
 	UnloadImage(frameImage);
+//	DisableCursor();
+	float px = 0, py = 0, pz = -4, pxa = 0, pya = 0, pms = 3.0f, prs = 1.5f; 
+	const float NearPlane = 0.1f;
 	while(!WindowShouldClose())
 	{
+		int newHeight = GetScreenHeight();
+		int newWidth = GetScreenWidth();
+
+		if(newWidth != ScreenWidth || newHeight != ScreenHeight)
+		{
+			ScreenWidth = newWidth;
+			ScreenHeight = newHeight;
+
+			depthBuffer.resize(ScreenWidth * ScreenHeight);
+			frameBuffer.resize(ScreenWidth * ScreenHeight);
+
+			UnloadTexture(frameTexture);
+
+			frameImage = GenImageColor(ScreenWidth, ScreenHeight, BLACK);
+			frameTexture = LoadTextureFromImage(frameImage);
+			UnloadImage(frameImage);
+			std::cout << "Successfully resized window to " << ScreenWidth << " by " << ScreenHeight << std::endl;
+		}
 		int maxPitch = 1.4f;
 		Vector2 mouseDelta = GetMouseDelta();
 		pxa += mouseDelta.x * 0.0095f;
